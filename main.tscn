@@ -1,0 +1,92 @@
+[gd_scene format=3 uid="uid://bggkaprn62fwm"]
+
+[ext_resource type="Script" uid="uid://c4wt6ace7hycd" path="res://main.gd" id="1_0r6n5"]
+[ext_resource type="PackedScene" uid="uid://cao351pllxqpa" path="res://mob.tscn" id="2_50pww"]
+[ext_resource type="PackedScene" uid="uid://bwhlkliwp13p4" path="res://player.tscn" id="3_veqnc"]
+[ext_resource type="PackedScene" uid="uid://b0efehuavobda" path="res://hud.tscn" id="4_0qnje"]
+[ext_resource type="Texture2D" uid="uid://bho4sg6e83u4m" path="res://art/skill_invisible.png" id="5_5vw27"]
+[ext_resource type="AudioStream" uid="uid://sgfduhhw4pno" path="res://art/House In a Forest Loop.ogg" id="5_55d8h"]
+[ext_resource type="AudioStream" uid="uid://td2mgko63p61" path="res://art/gameover.wav" id="6_hp1r0"]
+[ext_resource type="Texture2D" uid="uid://dtcyim7kaern0" path="res://art/skill_button_under.png" id="6_kek77"]
+
+[sub_resource type="Curve2D" id="1"]
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 480, 0, 0, 0, 0, 0, 480, 720, 0, 0, 0, 0, 0, 720, 0, 0, 0, 0, 0, 0)
+}
+point_count = 5
+
+[sub_resource type="LabelSettings" id="LabelSettings_4c57u"]
+
+[node name="Main" type="Node" unique_id=1975992027]
+script = ExtResource("1_0r6n5")
+mob_scene = ExtResource("2_50pww")
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=569320965]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.27765292, 0.42029893, 0.59852695, 1)
+
+[node name="Player" parent="." unique_id=927660131 instance=ExtResource("3_veqnc")]
+
+[node name="MobTimer" type="Timer" parent="." unique_id=228987391]
+wait_time = 0.5
+
+[node name="ScoreTimer" type="Timer" parent="." unique_id=451982858]
+
+[node name="StartTimer" type="Timer" parent="." unique_id=238316384]
+wait_time = 2.0
+one_shot = true
+
+[node name="StartPosition" type="Marker2D" parent="." unique_id=568887530]
+position = Vector2(240, 450)
+
+[node name="MobPath" type="Path2D" parent="." unique_id=694323229]
+curve = SubResource("1")
+
+[node name="MobSpawnLocation" type="PathFollow2D" parent="MobPath" unique_id=1080274542]
+
+[node name="HUD" parent="." unique_id=1879130737 instance=ExtResource("4_0qnje")]
+
+[node name="Control" type="Control" parent="HUD" unique_id=752497545]
+layout_mode = 3
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -40.0
+offset_right = 40.0
+grow_vertical = 0
+
+[node name="skillcooldown" type="TextureProgressBar" parent="HUD/Control" unique_id=285998867]
+layout_mode = 1
+anchors_preset = -1
+anchor_top = -2.2
+anchor_right = 3.2
+anchor_bottom = 1.0
+max_value = 13.0
+fill_mode = 4
+texture_under = ExtResource("5_5vw27")
+texture_progress = ExtResource("6_kek77")
+
+[node name="Label" type="Label" parent="HUD/Control" unique_id=493151926]
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1.0
+anchor_bottom = 0.57500005
+text = "F"
+label_settings = SubResource("LabelSettings_4c57u")
+horizontal_alignment = 1
+
+[node name="Music" type="AudioStreamPlayer" parent="." unique_id=267371681]
+stream = ExtResource("5_55d8h")
+
+[node name="DeathSound" type="AudioStreamPlayer" parent="." unique_id=1715684712]
+stream = ExtResource("6_hp1r0")
+
+[connection signal="hit" from="Player" to="." method="game_over"]
+[connection signal="timeout" from="MobTimer" to="." method="_on_MobTimer_timeout"]
+[connection signal="timeout" from="ScoreTimer" to="." method="_on_ScoreTimer_timeout"]
+[connection signal="timeout" from="StartTimer" to="." method="_on_StartTimer_timeout"]
+[connection signal="start_game" from="HUD" to="." method="new_game"]
